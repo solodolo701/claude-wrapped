@@ -288,7 +288,7 @@ const Music = (() => {
 
 /* ============================== slides ============================== */
 const S = [];
-const add = (o) => S.push(Object.assign({ dur: 7500, energy: 2 }, o));
+const add = (o) => { if ((D.skip || []).includes(o.id)) return; S.push(Object.assign({ dur: 7500, energy: 2 }, o)); };
 const firstName = D.name && D.name !== 'You' ? D.name : null;
 const topModel = (D.models || [])[0];
 const CH = D.chat || null;
@@ -307,7 +307,7 @@ add({ id: 'cover', theme: 'cream', dur: 0, energy: 0, html: () => `
     <div class="body a mt2" style="--d:.45s;max-width:70cqw">Every session, every prompt, and every late night with Claude, wrapped into one story.</div>
     <div class="spacer"></div>
     <div class="a" style="--d:.7s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Let's go</button></div>
-    <div class="small a mt2" style="--d:.9s">Sound on for the full experience. Made from your Claude history on this computer. Nothing leaves it.</div>
+    <div class="small a mt2" style="--d:.9s">${D.sourceNote ? esc(D.sourceNote) : 'Sound on for the full experience. Made from your Claude history on this computer. Nothing leaves it.'}</div>
   </div>` });
 
 // 2. Intro
@@ -345,7 +345,7 @@ add({ id: 'days', theme: 'lime', dur: 8500, energy: 2, html: () => {
     return `<div class="mon"><div class="mn">${mn.slice(0,3)}</div><div class="cal">${cells.join('')}</div></div>`; }).join('');
   return `<div class="content">
     <div class="kicker a" style="--d:.1s">Showing up</div>
-    <div class="h1 a mt1" style="--d:.2s">You opened Claude on <span style="color:#6C4BFF">${fmt(T.activeDays)}</span> days this year.</div>
+    <div class="h1 a mt1" style="--d:.2s">${D.daysPrefix ? esc(D.daysPrefix) : 'You opened Claude on'} <span style="color:#6C4BFF">${fmt(T.activeDays)}</span> days this year.</div>
     <div class="months mt3">${months}</div>
     <div class="spacer"></div>
     ${T.longestStreak > 1 ? `<div class="h3 a" style="--d:2.2s">Your longest streak: ${plural(T.longestStreak, 'day')} in a row${T.streakEnd ? ', ending ' + dateLong(T.streakEnd) : ''}.</div>` : ''}
@@ -438,9 +438,9 @@ if ((D.projects || []).length > 1) {
       <div class="h2 a mt1" style="--d:.2s">The places you kept coming back to.</div>
       <div class="hero1 a mt3" style="--d:.5s;background:#161412;color:#F3EEE3">
         <div class="disc" style="background:#E2653A;color:#161412">1</div>
-        <div style="min-width:0"><div class="h2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p1.name)}</div><div class="small" style="opacity:.8">${fmt(p1.hours)} hours &#183; ${plural(p1.sessions, 'session')}</div></div>
+        <div style="min-width:0"><div class="h2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p1.name)}</div><div class="small" style="opacity:.8">${p1.sub ? esc(p1.sub) : fmt(p1.hours) + ' hours &#183; ' + plural(p1.sessions, 'session')}</div></div>
       </div>
-      <div class="rank">${rest.map((p, i) => `<div class="row slideL" style="--d:${.9 + i*.15}s"><span class="n">${i+2}</span><span class="t"><b>${esc(p.name)}</b><small>${fmt(p.hours)} hours &#183; ${plural(p.prompts, 'prompt')}</small></span></div>`).join('')}</div>
+      <div class="rank">${rest.map((p, i) => `<div class="row slideL" style="--d:${.9 + i*.15}s"><span class="n">${i+2}</span><span class="t"><b>${esc(p.name)}</b><small>${p.sub ? esc(p.sub) : fmt(p.hours) + ' hours &#183; ' + plural(p.prompts, 'prompt')}</small></span></div>`).join('')}</div>
     </div>` });
 }
 
@@ -709,7 +709,7 @@ const Card = (() => {
     if (sk.length) col((D.skills || []).length || (D.slash || []).length ? 'TOP SKILLS' : 'TOP TOOLS', sk, 560);
     else if (CH) col('IN THE CLAUDE APP', [plural(CH.conversations, 'chat'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'project')], 560);
     // stats grid
-    const stats = [[fmt(timeN), timeU + ' with Claude'], [fmt(T.prompts), 'prompts sent'], [fmt(T.activeDays), 'days active'],
+    const stats = D.cardStats || [[fmt(timeN), timeU + ' with Claude'], [fmt(T.prompts), 'prompts sent'], [fmt(T.activeDays), 'days active'],
       D.value?.topPct != null ? [`Top ${D.value.topPct}%`, 'of Claude Code users'] : T.tokens ? [short(T.tokens), 'tokens'] : [fmt(T.chats || T.sessions), CH ? 'chats' : 'sessions']];
     stats.forEach(([v, l], i) => { const sx = 80 + (i % 2) * 480, sy = 1140 + Math.floor(i / 2) * 230;
       x.fillStyle = th.fg; x.globalAlpha = .12; roundRect(x, sx - 10, sy - 10, 450, 200, 30); x.fill(); x.globalAlpha = 1;
