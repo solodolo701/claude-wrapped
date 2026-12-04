@@ -707,7 +707,7 @@ const Card = (() => {
     if ((D.models || []).length) col('TOP MODELS', D.models.map(m => m.name), 80); else col('TOP GENRES', genres, 80);
     const sk = (D.skills || []).length ? D.skills.map(s => '/' + s.name) : (D.slash || []).length ? D.slash.map(s => '/' + s.name) : (D.tools || []).map(t => t.name);
     if (sk.length) col((D.skills || []).length || (D.slash || []).length ? 'TOP SKILLS' : 'TOP TOOLS', sk, 560);
-    else if (CH) col('IN THE CLAUDE APP', [plural(CH.conversations, 'chat'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'project')], 560);
+    else if (CH) col('IN THE CLAUDE APP', [plural(CH.conversations, 'chat'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'project')].filter(v => !/^0 /.test(v)), 560);
     // stats grid
     const stats = D.cardStats || [[fmt(timeN), timeU + ' with Claude'], [fmt(T.prompts), 'prompts sent'], [fmt(T.activeDays), 'days active'],
       D.value?.topPct != null ? [`Top ${D.value.topPct}%`, 'of Claude Code users'] : T.tokens ? [short(T.tokens), 'tokens'] : [fmt(T.chats || T.sessions), CH ? 'chats' : 'sessions']];
