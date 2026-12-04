@@ -731,7 +731,11 @@ const Card = (() => {
       const sw = el.querySelector('#swatches');
       sw.innerHTML = THEMES.map((t, i) => `<button style="background:${t.bg}" class="${i === theme ? 'on' : ''}" data-i="${i}" aria-label="${t.name} theme"></button>`).join('');
       sw.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); theme = +b.dataset.i; sw.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); render(el); Music.tap(); });
-      el.querySelector('#saveBtn').onclick = e => { e.stopPropagation(); if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `claude-wrapped-${YEAR}.png`; a.click(); };
+      el.querySelector('#saveBtn').onclick = async e => { e.stopPropagation(); if (!blob) return; const name = `claude-wrapped-${YEAR}.png`;
+        // Inside a claude.ai artifact the frame can't download directly; the platform's downloads capability saves for it.
+        const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+        if (dl) { try { await dl.save({ filename: name, data: blob }); } catch {} return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
       el.querySelector('#shareBtn').onclick = async e => { e.stopPropagation(); if (!blob) return; const file = new File([blob], `claude-wrapped-${YEAR}.png`, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: `My ${YEAR} Claude Wrapped`, text: `My ${YEAR} Claude Wrapped. Make yours with /claude-wrapped` }); } catch {} }
         else { el.querySelector('#saveBtn').click(); } };
